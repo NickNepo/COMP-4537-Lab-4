@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Origin 1: Patient Manager</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; }
+        textarea { width: 100%; height: 120px; margin: 10px 0; padding: 10px; border-radius: 4px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 4px; }
+        button:hover { background-color: #0056b3; }
+        #response { background: #f8f9fa; padding: 15px; margin-top: 20px; border-left: 5px solid #007bff; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Patient Database Management</h2>
+        <p>Press the button below to ensure the table exists and insert the predefined patient records.</p>
+        <button id="insertBtn">Insert Predefined Rows</button>
+
+        <hr>
+
+        <h3>Run SELECT Queries</h3>
+        <p>Enter a SQL statement to read from the <code>patient</code> table. Harmful commands (DROP, DELETE, etc.) are restricted at the DB level.</p>
+        <textarea id="sqlQuery" placeholder="SELECT * FROM patient;"></textarea>
+        <button id="submitQuery">Execute GET Request</button>
+
+        <div id="response">Waiting for server response...</div>
+    </div>
+
+    <script>
+        const serverUrl = 'https://msadeghi.me';
+        const responseDiv = document.getElementById('response');
+
+        // INSERT (POST Request)
+        document.getElementById('insertBtn').onclick = async () => {
+            try {
+                const res = await fetch(`${serverUrl}/lab4/api/insert`, { method: 'POST' });
+                const data = await res.json();
+                responseDiv.innerText = JSON.stringify(data, null, 2);
+            } catch (err) {
+                responseDiv.innerText = `Error connecting to server. ${err}`;
+            }
+        };
+
+        // SELECT (GET Request)
+        document.getElementById('submitQuery').onclick = async () => {
+            const query = document.getElementById('sqlQuery').value;
+            try {
+                const res = await fetch(`${serverUrl}/lab4/api/sql/${encodeURIComponent(query)}`);
+                const data = await res.json();
+                responseDiv.innerText = JSON.stringify(data, null, 2);
+            } catch (err) {
+                responseDiv.innerText = "Error: Permission denied or invalid query.";
+            }
+        };
+    </script>
+</body>
+</html>
